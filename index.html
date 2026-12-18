@@ -308,7 +308,7 @@ async function makeZip(list) {
     const parts = (f.webkitRelativePath || f.name).split("/");
     let at = parts.lastIndexOf("Playlist");
     if (at < 0 || at === parts.length - 1) at = 0;
-    const rel = parts.slice(at + 1);
+    const rel = parts.length === 1 ? parts : parts.slice(at + 1);
     if (rel.length === 1) {
       if (isSong(f.name)) files.push(f);
       else if (isNumbered(f.name) && ext(f.name) === "mp3") existing[f.name] = f;
