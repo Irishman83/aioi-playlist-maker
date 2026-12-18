@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playlist Maker · All in One Immersion</title>
+<link rel="icon" href="logo.png">
+<style>
+  :root {
+    --bg: #12100d; --panel: #1c1813; --line: #3a3126; --text: #eee4d2; --dim: #a89880;
+    --gold: #e0b45a; --gold2: #f2cf86; --ok: #8fcf7a; --warn: #e89a5a; --bad: #e0705a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 50% -200px, #2b2318, var(--bg)); color: var(--text);
+         font: 16px/1.55 "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 60px; }
+  header { display: flex; gap: 18px; align-items: center; margin-bottom: 26px; }
+  header img { width: 72px; height: 72px; }
+  h1 { font: 600 30px/1.15 Georgia, "Times New Roman", serif; color: var(--gold2); margin: 0; letter-spacing: .3px; }
+  .sub { color: var(--dim); margin: 4px 0 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin: 18px 0; }
+  h2 { font: 600 18px Georgia, serif; color: var(--gold); margin: 0 0 12px; }
+  ol { margin: 0; padding-left: 22px; } li { margin: 6px 0; }
+  code { background: #0d0b09; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 14px; overflow-wrap: anywhere; }
+  button { font: 600 17px "Segoe UI", system-ui, sans-serif; cursor: pointer; border-radius: 9px; padding: 13px 24px;
+           background: linear-gradient(#ebc26c, #c8963e); color: #22180a; border: 1px solid #f5d898; }
+  button:hover { filter: brightness(1.08); }
+  button.quiet { background: transparent; color: var(--gold2); border: 1px solid var(--line); font-weight: 500; font-size: 15px; padding: 9px 16px; }
+  button:disabled { opacity: .5; cursor: default; filter: none; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .bar { height: 10px; background: #0d0b09; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 14px 0 8px; }
+  .bar div { height: 100%; width: 0; background: linear-gradient(90deg, #c8963e, #f2cf86); transition: width .25s; }
+  #now { color: var(--gold2); min-height: 1.5em; }
+  #log { max-height: 260px; overflow: auto; font-size: 14px; color: var(--dim); margin-top: 10px; padding-left: 0; list-style: none; }
+  #log li { margin: 2px 0; } #log .warn { color: var(--warn); } #log .bad { color: var(--bad); } #log .ok { color: var(--ok); }
+  .done { border-color: #4e6b3e; } .done h2 { color: var(--ok); }
+  .note { color: var(--dim); font-size: 14px; }
+  .hidden { display: none; }
+  a { color: var(--gold2); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo.png" alt="">
+    <div>
+      <h1>Playlist Maker</h1>
+      <p class="sub">for the World of Warcraft add-on <a href="https://www.curseforge.com/wow/addons/all-in-one-immersion">All in One Immersion</a></p>
+    </div>
+  </header>
+
+  <div class="card" id="nosupport" hidden>
+    <h2>Open this page in Chrome or Edge on a computer</h2>
+    <p>This browser can't open a folder on your PC, so the playlist can't be made here. Chrome and Edge can.</p>
+  </div>
+
+  <div class="card">
+    <h2>Turn your own songs into a playlist</h2>
+    <ol>
+      <li>Put your songs in the add-on's playlist folder (any names; mp3, wav, flac, m4a, ogg or opus):<br>
+        <code>World of Warcraft\…\Interface\AddOns\AllInOneImmersion\Music\Playlist</code></li>
+      <li>Click the button below and choose that <b>Playlist</b> folder. Your browser asks to let this page change it: say yes.</li>
+      <li>Wait until it says it's done, then <b>close WoW completely and start it again</b>.</li>
+      <li>In the game's music player, click <b>Music</b>, then <b>My playlist</b>.</li>
+    </ol>
+    <p class="note">Your songs never leave your PC: everything happens in this page. Your own files are kept, in
+      <code>Playlist\Your songs</code>. Up to 200 songs. Songs that aren't mp3 are turned into mp3, which takes a few seconds each.</p>
+    <div class="row"><button id="go">Choose your Playlist folder</button></div>
+    <div id="ask" class="hidden" style="margin-top:14px">
+      <p id="askText"></p>
+      <div class="row"><button class="quiet" id="askYes">Use it anyway</button><button class="quiet" id="askNo">Choose again</button></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="work">
+    <h2 id="workTitle">Making your playlist…</h2>
+    <div id="now"></div>
+    <div class="bar"><div id="fill"></div></div>
+    <p class="note" id="keepOpen">Keep this page open until it's done.</p>
+    <ul id="log"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Adding or taking out songs later</h2>
+    <p>To add songs, drop them in the Playlist folder and make the playlist again. Songs already made aren't made again.
+       To take one out, delete it from <code>Playlist\Your songs</code> and make the playlist again. Restart WoW after each change.</p>
+  </div>
+  <p class="note">mp3 encoding by <a href="https://github.com/zhuker/lamejs">lamejs</a> (LGPL, <a href="lamejs-LICENSE.txt">license</a>).</p>
+</main>
+
+<script>
+const MAX = 200, KEEP = "Your songs", MAP = ".playlist.json", TMP = ".making";
+const AUDIO = ["mp3", "ogg", "wav", "flac", "m4a", "aac", "opus", "wma", "webm", "oga"];
+const $ = id => document.getElementById(id);
+const ext = n => (n.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
+const stem = n => n.replace(/\.[^.]+$/, "");
+const isNumbered = n => /^\d+$/.test(stem(n));
+const titleOf = n => stem(n).replace(/\s*\[\d+m\d+s-\d+m\d+s\]\s*$/, "").replace(/\s+/g, " ").trim();
+const stamp = f => `${f.name}|${f.size}|${Math.floor(f.lastModified / 1000)}`;
+const luaStr = s => '"' + s.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+
+function log(msg, cls) { const li = document.createElement("li"); li.textContent = msg; if (cls) li.className = cls; $("log").prepend(li); }
+function now(msg) { $("now").textContent = msg; }
+function progress(x) { $("fill").style.width = Math.round(x * 100) + "%"; }
+
+if (!("showDirectoryPicker" in window)) { $("nosupport").hidden = false; $("go").disabled = true; }
+
+async function entries(dir) { const out = []; for await (const [name, h] of dir.entries()) out.push([name, h]); return out; }
+async function child(dir, name) { try { return await dir.getDirectoryHandle(name); } catch { return null; } }
+async function exists(dir, name) { try { await dir.getFileHandle(name); return true; } catch { return false; } }
+
+async function writeFile(dir, name, data) {
+  const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+  await w.write(data); await w.close();
+}
+async function moveFile(fromDir, handle, toDir) {
+  if (handle.move) { try { await handle.move(toDir); return; } catch {} }
+  await writeFile(toDir, handle.name, await handle.getFile());
+  await fromDir.removeEntry(handle.name);
+}
+
+// Finds the Playlist folder even when the AddOns, add-on or Music folder was picked.
+async function findPlaylist(dir) {
+  for (const path of [["Playlist"], ["Music", "Playlist"], ["AllInOneImmersion", "Music", "Playlist"]]) {
+    let d = dir;
+    for (const p of path) { d = d && await child(d, p); }
+    if (d) return d;
+  }
+  return null;
+}
+
+function askUser(text) {
+  return new Promise(res => {
+    $("askText").textContent = text; $("ask").classList.remove("hidden");
+    $("askYes").onclick = () => { $("ask").classList.add("hidden"); res(true); };
+    $("askNo").onclick = () => { $("ask").classList.add("hidden"); res(false); };
+  });
+}
+
+$("go").onclick = async () => {
+  let dir;
+  try { dir = await window.showDirectoryPicker({ id: "aioi-playlist", mode: "readwrite" }); }
+  catch { return; }   // closed the picker
+  if (dir.name !== "Playlist") {
+    const inner = await findPlaylist(dir);
+    if (inner) dir = inner;
+    else if (!await askUser(`You chose a folder called "${dir.name}", not "Playlist". The add-on only plays songs from Music\\Playlist.`)) return;
+  }
+  if ((await dir.requestPermission({ mode: "readwrite" })) !== "granted") { log("The page wasn't allowed to change the folder.", "bad"); return; }
+  $("go").disabled = true;
+  $("work").classList.remove("hidden", "done"); $("workTitle").textContent = "Making your playlist…"; $("log").innerHTML = "";
+  $("keepOpen").hidden = false; progress(0);
+  try { await make(dir); }
+  catch (e) { log("Something went wrong: " + e.message, "bad"); now("Stopped. Your songs are safe in Playlist\\Your songs; try again."); }
+  $("go").disabled = false;
+};
+
+// ---------------- decoding and mp3 encoding
+let worker;
+function encoder() {
+  if (worker) return worker;
+  const lame = new URL("lame.min.js", location.href).href;
+  const src = `importScripts(${JSON.stringify(lame)});
+  onmessage = e => {
+    const { id, rate, chans } = e.data;
+    const toInt = f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const s = Math.max(-1, Math.min(1, f[i])); o[i] = s < 0 ? s * 32768 : s * 32767; } return o; };
+    const L = toInt(chans[0]), R = chans[1] ? toInt(chans[1]) : null;
+    const enc = new lamejs.Mp3Encoder(R ? 2 : 1, rate, 192);
+    const parts = []; const step = 1152 * 20;
+    for (let i = 0; i < L.length; i += step) {
+      const b = R ? enc.encodeBuffer(L.subarray(i, i + step), R.subarray(i, i + step)) : enc.encodeBuffer(L.subarray(i, i + step));
+      if (b.length) parts.push(new Uint8Array(b));
+      if ((i / step) % 40 === 0) postMessage({ id, p: i / L.length });
+    }
+    const end = enc.flush(); if (end.length) parts.push(new Uint8Array(end));
+    postMessage({ id, done: new Blob(parts, { type: "audio/mpeg" }) });
+  };`;
+  worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+  return worker;
+}
+let jobId = 0;
+function encode(buffer, onP) {
+  const w = encoder(), id = ++jobId;
+  const chans = []; for (let c = 0; c < Math.min(2, buffer.numberOfChannels); c++) chans.push(buffer.getChannelData(c).slice());
+  return new Promise(res => {
+    const h = e => { if (e.data.id !== id) return; if (e.data.done) { w.removeEventListener("message", h); res(e.data.done); } else onP(e.data.p); };
+    w.addEventListener("message", h);
+    w.postMessage({ id, rate: buffer.sampleRate, chans }, chans.map(c => c.buffer));
+  });
+}
+async function decode(file) {
+  const ctx = new OfflineAudioContext(2, 1, 44100);
+  return ctx.decodeAudioData(await file.arrayBuffer());
+}
+function durationOf(blob) {
+  return new Promise(res => {
+    const a = new Audio(); const url = URL.createObjectURL(blob);
+    const end = v => { URL.revokeObjectURL(url); res(v); };
+    a.preload = "metadata"; a.onloadedmetadata = () => end(isFinite(a.duration) ? Math.round(a.duration) : null);
+    a.onerror = () => end(null); a.src = url;
+  });
+}
+
+// ---------------- making the playlist
+async function make(dir) {
+  const keep = await dir.getDirectoryHandle(KEEP, { create: true });
+
+  // 1. New songs dropped straight in the folder go into Your songs.
+  now("Looking at your songs…");
+  for (const [name, h] of await entries(dir)) {
+    if (h.kind !== "file" || !AUDIO.includes(ext(name)) || isNumbered(name)) continue;
+    if (await exists(keep, name)) { log(`Already in ${KEEP}, left where it is: ${name}`, "warn"); continue; }
+    await moveFile(dir, h, keep);
+  }
+
+  // 2. One song per title: when there are two copies, the wav (best sound) is used.
+  const rank = { wav: 0, flac: 1 }, best = new Map();
+  const kept = (await entries(keep)).filter(([n, h]) => h.kind === "file" && AUDIO.includes(ext(n))).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  for (const [name, h] of kept) {
+    const t = titleOf(name).toLowerCase(), cur = best.get(t);
+    if (!cur || (rank[ext(name)] ?? 9) < (rank[ext(cur.name)] ?? 9)) best.set(t, h);
+  }
+  let songs = [...best.values()].sort((a, b) => { const x = titleOf(a.name).toLowerCase(), y = titleOf(b.name).toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; });
+  if (!songs.length) { now("There are no songs in this folder yet. Put some in, then try again."); progress(0); $("keepOpen").hidden = true; return; }
+  const skipped = songs.slice(MAX); songs = songs.slice(0, MAX);
+
+  // 3. Number them, reusing mp3s already made from the same file.
+  let old = {};
+  try { old = JSON.parse(await (await (await dir.getFileHandle(MAP)).getFile()).text()); } catch {}
+  const made = new Map();
+  for (const [num, st] of Object.entries(old)) if (await exists(dir, `${num}.mp3`)) made.set(st, `${num}.mp3`);
+  try { await dir.removeEntry(TMP, { recursive: true }); } catch {}
+  const tmp = await dir.getDirectoryHandle(TMP, { create: true });
+  const map = {}, titles = [], lengths = [];
+  let n = 0;
+  for (let i = 0; i < songs.length; i++) {
+    const h = songs[i], file = await h.getFile(), st = stamp(file), num = n + 1, title = titleOf(h.name);
+    const share = p => progress((i + p) / songs.length);
+    now(`${i + 1} of ${songs.length}: ${title}`); share(0);
+    let out;
+    try {
+      if (made.has(st)) out = await (await dir.getFileHandle(made.get(st))).getFile();
+      else if (ext(h.name) === "mp3") out = file;
+      else { const buf = await decode(file); out = await encode(buf, share); }
+    } catch (e) {
+      log(`Couldn't read ${h.name}, left out. Try saving it as mp3 or wav.`, "bad");
+      continue;
+    }
+    await writeFile(tmp, `${num}.mp3`, out);
+    n = num; map[num] = st; titles[num] = title; lengths[num] = await durationOf(out);
+    log(`${num}. ${title}`);
+  }
+
+  // 4. Swap in the new numbered files.
+  now("Putting the songs in place…");
+  for (const [name, h] of await entries(dir)) if (h.kind === "file" && isNumbered(name) && ["mp3", "ogg"].includes(ext(name))) await dir.removeEntry(name);
+  for (const [name, h] of await entries(tmp)) await writeFile(dir, name, await h.getFile());
+  await dir.removeEntry(TMP, { recursive: true });
+  await writeFile(dir, MAP, JSON.stringify(map, null, 1));
+
+  const lines = ["-- All in One Immersion: your playlist's song names, written by the Playlist Maker.",
+    "AllInOneImmersionPlaylist = {", "  titles = {"];
+  for (let i = 1; i <= n; i++) if (titles[i]) lines.push(`    ["Playlist\\\\${i}.mp3"] = ${luaStr(titles[i])},`);
+  lines.push("  },", "  lengths = {");
+  for (let i = 1; i <= n; i++) if (lengths[i]) lines.push(`    ["Playlist\\\\${i}.mp3"] = ${lengths[i]},`);
+  lines.push("  },", "}", "");
+  await writeFile(dir, "Playlist.lua", lines.join("\n"));
+
+  progress(1); $("keepOpen").hidden = true;
+  $("work").classList.add("done");
+  $("workTitle").textContent = `Done: ${n} song${n === 1 ? "" : "s"} in your playlist`;
+  now("Now close WoW completely and start it again, then pick My playlist in the music player.");
+  if (skipped.length) log(`Only ${MAX} songs fit. Left out: ${skipped.map(h => titleOf(h.name)).join(", ")}`, "warn");
+  log("Your own files are in Playlist\\Your songs.", "ok");
+}
+</script>
+</body>
+</html>
