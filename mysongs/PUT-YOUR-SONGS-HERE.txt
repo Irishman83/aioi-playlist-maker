@@ -1,0 +1,28 @@
+All in One Immersion - My Songs
+===============================
+
+This folder is yours. CurseForge never installed it, so updating All in One
+Immersion never deletes or replaces anything here. Your songs go in Music\:
+
+  Music\Playlist\  MY PLAYLIST: up to 200 songs. Play them from the music
+                   player's Music list, or pick the music style "My playlist"
+                   (/aioi, Music page) to hear only these.
+  Music\World\     anywhere that has no music of its own (up to 24)
+  Music\Flight\    flight paths
+  Music\Ship\      ships and zeppelins
+  Music\Fight\     combat
+  Music\Dance\     while you /dance
+  Music\Cities\<Place>\   in that city or zone (Music\Cities\Duskwood ...)
+
+MY PLAYLIST, THE EASY WAY: open the Playlist Maker in your web browser and
+choose a folder with your songs, any names (mp3, wav, flac, m4a, ogg):
+  https://irishman83.github.io/aioi-playlist-maker/
+It turns them into mp3, numbers them and writes their names for the music
+player. In game, /aioi playlist shows the link to copy.
+
+For the other folders, name the files 1.mp3, 2.mp3, 3.mp3 ... up to 8 in each
+folder (24 in World). .ogg files work too. Songs in one folder take turns.
+
+Then QUIT the game completely and start it again. A /reload is not enough:
+WoW only notices new files when it starts. In game, type /aioi and click
+"Check for songs" on the Home page to see what was found.

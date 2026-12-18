@@ -52,25 +52,31 @@
   <div class="card">
     <h2>Turn your own songs into a playlist</h2>
     <ol>
-      <li>Put your songs in the add-on's playlist folder (any names; mp3, wav, flac, m4a, ogg or opus):<br>
-        <code>World of Warcraft\…\Interface\AddOns\AllInOneImmersion\Music\Playlist</code></li>
-      <li class="folder">Click the button below and choose that <b>Playlist</b> folder. Your browser asks to let this page change it: say yes.</li>
-      <li class="folder">Wait until it says it's done.</li>
-      <li class="zip hidden">Click the button below and choose that <b>Playlist</b> folder. Your browser may ask to "upload" the files:
-        say yes. Nothing is really uploaded, the page only reads them.</li>
-      <li class="zip hidden">When it's done, save <b>Playlist.zip</b> and unzip it into that same <b>Playlist</b> folder, replacing the files there
-        (Windows: right-click the zip, Extract All, and pick the Playlist folder).</li>
+      <li>Put the songs you want in one folder anywhere on your PC, with any names (mp3, wav, flac, m4a, ogg or opus).</li>
+      <li>Click <b>Choose your songs folder</b> and choose it. The page only reads it: nothing in it is changed.<span class="zip hidden">
+        Your browser may ask to "upload" the files: say yes. Nothing is really uploaded.</span></li>
+      <li class="folder">When it asks, choose your game's <b>AddOns</b> folder and let the page change it:<br>
+        <code>World of Warcraft\_forever_\Interface\AddOns</code><br>
+        It makes your songs folder there, <code>AllInOneImmersion_MySongs</code>, and puts the playlist in it.</li>
+      <li class="zip hidden">When it's done, save the zip and unzip it into your game's <b>AddOns</b> folder:
+        <code>World of Warcraft\_forever_\Interface\AddOns</code>. It holds your songs folder, <code>AllInOneImmersion_MySongs</code>.
+        (Windows: right-click the zip, Extract All, and pick the AddOns folder.)</li>
       <li><b>Close WoW completely and start it again</b>, then in the game's music player click <b>Music</b>, then <b>My playlist</b>.</li>
     </ol>
-    <p class="note">Your songs never leave your PC: everything happens in this page. Up to 200 songs. Songs that aren't mp3
-      are turned into mp3, which takes a few seconds each.<span class="folder"> Your own files are kept, in <code>Playlist\Your songs</code>.</span></p>
+    <p class="note"><b>Your songs are safe from updates.</b> They go in <code>AllInOneImmersion_MySongs</code>, a folder of its own next to
+      the add-on. CurseForge never installed it, so updating All in One Immersion never deletes or replaces it.</p>
+    <p class="note">Everything happens in this page: your songs never leave your PC. Up to 200 songs. Songs that aren't mp3 are turned
+      into mp3, which takes a few seconds each.</p>
     <p class="note zip hidden">This browser can't change folders, so you'll get a zip to unzip. In Chrome or Edge on a computer
-      the page puts the songs in place for you. (Brave can too: turn on <code>brave://flags/#file-system-access-api</code>.)</p>
-    <div class="row"><button id="go">Choose your Playlist folder</button></div>
+      the page puts everything in place for you. (Brave can too: turn on <code>brave://flags/#file-system-access-api</code>.)</p>
+    <div class="row">
+      <button id="go">Choose your songs folder</button>
+      <button class="quiet" id="empty">Only make the empty songs folder</button>
+    </div>
     <input type="file" id="pick" webkitdirectory multiple hidden>
     <div id="ask" class="hidden" style="margin-top:14px">
       <p id="askText"></p>
-      <div class="row"><button class="quiet" id="askYes">Use it anyway</button><button class="quiet" id="askNo">Choose again</button></div>
+      <div class="row"><button id="askYes">Choose your AddOns folder</button><button class="quiet" id="askNo">Cancel</button></div>
     </div>
   </div>
 
@@ -79,23 +85,23 @@
     <div id="now"></div>
     <div class="bar"><div id="fill"></div></div>
     <p class="note" id="keepOpen">Keep this page open until it's done.</p>
-    <div class="row hidden" id="saveRow" style="margin:6px 0 4px"><a class="btn" id="save" download="Playlist.zip">Save Playlist.zip</a></div>
+    <div class="row hidden" id="saveRow" style="margin:6px 0 4px"><a class="btn" id="save" download="AllInOneImmersion_MySongs.zip">Save the zip</a></div>
     <ul id="log"></ul>
   </div>
 
   <div class="card">
     <h2>Adding or taking out songs later</h2>
-    <p class="folder">To add songs, drop them in the Playlist folder and make the playlist again. Songs already made aren't made again.
-       To take one out, delete it from <code>Playlist\Your songs</code> and make the playlist again. Restart WoW after each change.</p>
-    <p class="zip hidden">To add songs, drop them in the Playlist folder and make the playlist again; songs already made aren't made again.
-       To take one out, delete its own file (not the numbered one) and make the playlist again. Before unzipping, delete the old
-       numbered files (1.mp3, 2.mp3 ...) so none are left over. Restart WoW after each change.</p>
+    <p>Add songs to your songs folder, or take some out, and make the playlist again from that folder.
+      <span class="folder">Songs already made aren't made again.</span><span class="zip hidden">Before unzipping, delete the old
+      <code>AllInOneImmersion_MySongs\Music\Playlist</code> folder, so no old songs are left over.</span> Restart WoW after each change.</p>
+    <p class="note">Your songs folder also has folders for flight paths, ships, fights, dancing, cities and zones. Songs there are named
+      1.mp3, 2.mp3 and so on; its <code>PUT-YOUR-SONGS-HERE.txt</code> explains each one.</p>
   </div>
   <p class="note">mp3 encoding by <a href="https://github.com/zhuker/lamejs">lamejs</a> (LGPL, <a href="lamejs-LICENSE.txt">license</a>).</p>
 </main>
 
 <script>
-const MAX = 200, KEEP = "Your songs", MAP = ".playlist.json", TMP = ".making";
+const MAX = 200, MYSONGS = "AllInOneImmersion_MySongs", MAP = ".playlist.json", TMP = ".making", OLDKEEP = "Your songs";
 const AUDIO = ["mp3", "ogg", "wav", "flac", "m4a", "aac", "opus", "wma", "webm", "oga"];
 const $ = id => document.getElementById(id);
 const ext = n => (n.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
@@ -110,23 +116,32 @@ function log(msg, cls) { const li = document.createElement("li"); li.textContent
 function now(msg) { $("now").textContent = msg; }
 function progress(x) { $("fill").style.width = Math.round(x * 100) + "%"; }
 
-// Chrome and Edge can change the folder; every other browser gets a zip to unzip.
+// Chrome and Edge can change folders; every other browser gets a zip to unzip.
 const FOLDER = "showDirectoryPicker" in window;
 if (!FOLDER) {
   document.querySelectorAll(".folder").forEach(e => e.classList.add("hidden"));
   document.querySelectorAll(".zip").forEach(e => e.classList.remove("hidden"));
 }
 
-function startWork() {
-  $("go").disabled = true;
-  $("work").classList.remove("hidden", "done"); $("workTitle").textContent = "Making your playlist…";
-  $("log").innerHTML = ""; $("saveRow").classList.add("hidden"); $("keepOpen").hidden = false; progress(0);
+// The songs folder's own files: its toc, its guide, and the list of music folders.
+let template;
+async function getTemplate() {
+  if (template) return template;
+  const get = async n => { const r = await fetch("mysongs/" + n, { cache: "no-cache" }); if (!r.ok) throw new Error("couldn't load " + n); return r; };
+  template = { toc: await (await get(MYSONGS + ".toc")).text(), guide: await (await get("PUT-YOUR-SONGS-HERE.txt")).text(),
+               folders: (await (await get("folders.json")).json()).folders };
+  return template;
 }
-function finish(n, skipped, extra) {
+
+function startWork(title) {
+  $("go").disabled = $("empty").disabled = true;
+  $("work").classList.remove("hidden", "done"); $("workTitle").textContent = title || "Making your playlist…";
+  $("log").innerHTML = ""; $("saveRow").classList.add("hidden"); $("keepOpen").hidden = false; progress(0); now("");
+}
+function endWork() { $("go").disabled = $("empty").disabled = false; }
+function finish(title, extra) {
   progress(1); $("keepOpen").hidden = true;
-  $("work").classList.add("done");
-  $("workTitle").textContent = `Done: ${n} song${n === 1 ? "" : "s"} in your playlist`;
-  if (skipped.length) log(`Only ${MAX} songs fit. Left out: ${skipped.join(", ")}`, "warn");
+  $("work").classList.add("done"); $("workTitle").textContent = title;
   if (extra) log(extra, "ok");
 }
 
@@ -163,9 +178,7 @@ function encode(buffer, onP) {
     w.postMessage({ id, rate: buffer.sampleRate, chans }, chans.map(c => c.buffer));
   });
 }
-async function decode(file) {
-  return new OfflineAudioContext(2, 1, 44100).decodeAudioData(await file.arrayBuffer());
-}
+async function decode(file) { return new OfflineAudioContext(2, 1, 44100).decodeAudioData(await file.arrayBuffer()); }
 function durationOf(blob) {
   return new Promise(res => {
     const a = new Audio(); const url = URL.createObjectURL(blob);
@@ -175,20 +188,17 @@ function durationOf(blob) {
   });
 }
 
-// ---------------- the playlist itself (the same for both ways)
-// files: your songs (File objects). old: the last playlist's map. existing: "7.mp3" -> File.
-// put(name, blob) stores each numbered mp3. Returns what to write in Playlist.lua and the map.
+// ---------------- the playlist itself (the same both ways)
+// files: your songs. old: the last playlist's map. existing: "7.mp3" -> File. put(name, blob) stores each mp3.
 async function build(files, old, existing, put) {
-  // One song per title: when there are two copies, the wav (best sound) is used.
-  const rank = { wav: 0, flac: 1 }, best = new Map();
+  const rank = { wav: 0, flac: 1 }, best = new Map();   // one song per title; the wav wins (best sound)
   for (const f of [...files].sort((a, b) => a.name < b.name ? -1 : 1)) {
     const t = titleOf(f.name).toLowerCase(), cur = best.get(t);
     if (!cur || (rank[ext(f.name)] ?? 9) < (rank[ext(cur.name)] ?? 9)) best.set(t, f);
   }
   let songs = [...best.values()].sort((a, b) => { const x = titleOf(a.name).toLowerCase(), y = titleOf(b.name).toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; });
   const skipped = songs.slice(MAX).map(f => titleOf(f.name)); songs = songs.slice(0, MAX);
-
-  const made = new Map();   // stamp -> an mp3 made last time from that same file
+  const made = new Map();
   for (const [num, st] of Object.entries(old)) if (existing[`${num}.mp3`]) made.set(st, existing[`${num}.mp3`]);
   const map = {}, titles = [], lengths = [];
   let n = 0;
@@ -201,10 +211,7 @@ async function build(files, old, existing, put) {
       if (made.has(st)) out = made.get(st);
       else if (ext(file.name) === "mp3") out = file;
       else out = await encode(await decode(file), share);
-    } catch (e) {
-      log(`Couldn't read ${file.name}, left out. Try saving it as mp3 or wav.`, "bad");
-      continue;
-    }
+    } catch (e) { log(`Couldn't read ${file.name}, left out. Try saving it as mp3 or wav.`, "bad"); continue; }
     await put(`${num}.mp3`, out);
     n = num; map[num] = st; titles[num] = title; lengths[num] = await durationOf(out);
     log(`${num}. ${title}`);
@@ -215,56 +222,89 @@ async function build(files, old, existing, put) {
   lines.push("  },", "  lengths = {");
   for (let i = 1; i <= n; i++) if (lengths[i]) lines.push(`    ["Playlist\\\\${i}.mp3"] = ${lengths[i]},`);
   lines.push("  },", "}", "");
-  return { n, skipped, lua: lines.join("\n"), map: JSON.stringify(map, null, 1), none: songs.length === 0 };
+  if (skipped.length) log(`Only ${MAX} songs fit. Left out: ${skipped.join(", ")}`, "warn");
+  return { n, lua: lines.join("\n"), map: JSON.stringify(map, null, 1) };
 }
 
-// ---------------- way 1: Chrome and Edge change the folder
+// Your songs folder's audio files (also its "Your songs" folder, where older versions kept them).
+function songsFromList(list) {
+  const out = [];
+  for (const f of list) {
+    const parts = (f.webkitRelativePath || f.name).split("/");
+    const rel = parts.length === 1 ? parts : parts.slice(1);
+    if ((rel.length === 1 || (rel.length === 2 && rel[0] === OLDKEEP)) && isSong(f.name)) out.push(f);
+  }
+  return out;
+}
 async function entries(dir) { const out = []; for await (const [name, h] of dir.entries()) out.push([name, h]); return out; }
-async function child(dir, name) { try { return await dir.getDirectoryHandle(name); } catch { return null; } }
+async function songsFromDir(dir) {
+  const out = [];
+  for (const [name, h] of await entries(dir)) {
+    if (h.kind === "file" && isSong(name)) out.push(await h.getFile());
+    else if (h.kind === "directory" && name === OLDKEEP)
+      for (const [n2, h2] of await entries(h)) if (h2.kind === "file" && isSong(n2)) out.push(await h2.getFile());
+  }
+  return out;
+}
+
+// ---------------- way 1: Chrome and Edge put it all in place
+async function child(dir, name, create) { try { return await dir.getDirectoryHandle(name, { create: !!create }); } catch { return null; } }
 async function exists(dir, name) { try { await dir.getFileHandle(name); return true; } catch { return false; } }
 async function writeFile(dir, name, data) {
   const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
   await w.write(data); await w.close();
 }
-async function moveFile(fromDir, handle, toDir) {
-  if (handle.move) { try { await handle.move(toDir); return; } catch {} }
-  await writeFile(toDir, handle.name, await handle.getFile());
-  await fromDir.removeEntry(handle.name);
-}
-async function findPlaylist(dir) {   // also works when the AddOns, add-on or Music folder was picked
-  for (const path of [["Playlist"], ["Music", "Playlist"], ["AllInOneImmersion", "Music", "Playlist"]]) {
-    let d = dir;
-    for (const p of path) { d = d && await child(d, p); }
-    if (d) return d;
+async function pathDir(dir, path, create) { let d = dir; for (const p of path.split("/")) { d = d && await child(d, p, create); } return d; }
+
+// The songs folder in whatever was picked: AddOns, the songs folder itself, or a folder above AddOns.
+async function findMySongs(dir) {
+  if (dir.name === MYSONGS) return dir;
+  for (const path of ["", "Interface/AddOns", "_forever_/Interface/AddOns", "AddOns"]) {
+    const d = path ? await pathDir(dir, path) : dir;
+    if (!d) continue;
+    const mine = await child(d, MYSONGS);
+    if (mine) return mine;
+    if (d.name === "AddOns" || await child(d, "AllInOneImmersion")) return await child(d, MYSONGS, true);
   }
   return null;
 }
-function askUser(text) {
+function askAddOns() {
   return new Promise(res => {
-    $("askText").textContent = text; $("ask").classList.remove("hidden");
-    $("askYes").onclick = () => { $("ask").classList.add("hidden"); res(true); };
-    $("askNo").onclick = () => { $("ask").classList.add("hidden"); res(false); };
+    $("askText").textContent = "Now choose your game's AddOns folder (World of Warcraft\\_forever_\\Interface\\AddOns). " +
+      "The page makes your songs folder there, and asks to change it: say yes.";
+    $("ask").classList.remove("hidden");
+    $("askYes").onclick = async () => {
+      try { const d = await window.showDirectoryPicker({ id: "aioi-addons", mode: "readwrite" }); $("ask").classList.add("hidden"); res(d); }
+      catch { /* closed the picker: ask stays up */ }
+    };
+    $("askNo").onclick = () => { $("ask").classList.add("hidden"); res(null); };
   });
 }
+async function getMySongs() {
+  const picked = await askAddOns();
+  if (!picked) return null;
+  if ((await picked.requestPermission({ mode: "readwrite" })) !== "granted") { log("The page wasn't allowed to change the folder.", "bad"); return null; }
+  const mine = await findMySongs(picked);
+  if (!mine) { log(`"${picked.name}" isn't your AddOns folder. Choose World of Warcraft\\_forever_\\Interface\\AddOns.`, "bad"); return null; }
+  const t = await getTemplate();
+  for (const f of t.folders) await pathDir(mine, "Music/" + f, true);
+  await pathDir(mine, "Music/Playlist", true);
+  if (!await exists(mine, MYSONGS + ".toc")) await writeFile(mine, MYSONGS + ".toc", t.toc);
+  await writeFile(mine, "PUT-YOUR-SONGS-HERE.txt", t.guide);
+  return mine;
+}
 
-async function makeInFolder(dir) {
-  const keep = await dir.getDirectoryHandle(KEEP, { create: true });
-  now("Looking at your songs…");
-  for (const [name, h] of await entries(dir)) {   // new songs dropped in the folder go into Your songs
-    if (h.kind !== "file" || !isSong(name)) continue;
-    if (await exists(keep, name)) { log(`Already in ${KEEP}, left where it is: ${name}`, "warn"); continue; }
-    await moveFile(dir, h, keep);
-  }
-  const files = [];
-  for (const [name, h] of await entries(keep)) if (h.kind === "file" && AUDIO.includes(ext(name))) files.push(await h.getFile());
+async function makeInFolder(files) {
+  startWork(); now("Now choose your AddOns folder.");
+  const mine = await getMySongs();
+  if (!mine) { now("Stopped: nothing was changed."); $("keepOpen").hidden = true; return; }
+  const dir = await pathDir(mine, "Music/Playlist", true);
   let old = {}; try { old = JSON.parse(await (await (await dir.getFileHandle(MAP)).getFile()).text()); } catch {}
   const existing = {};
   for (const [name, h] of await entries(dir)) if (h.kind === "file" && isNumbered(name) && ext(name) === "mp3") existing[name] = await h.getFile();
   try { await dir.removeEntry(TMP, { recursive: true }); } catch {}
   const tmp = await dir.getDirectoryHandle(TMP, { create: true });
   const r = await build(files, old, existing, (name, blob) => writeFile(tmp, name, blob));
-  if (r.none) { await dir.removeEntry(TMP, { recursive: true }); return noSongs(); }
-
   now("Putting the songs in place…");
   for (const [name, h] of await entries(dir)) if (h.kind === "file" && isNumbered(name) && ["mp3", "ogg"].includes(ext(name))) await dir.removeEntry(name);
   for (const [name, h] of await entries(tmp)) await writeFile(dir, name, await h.getFile());
@@ -272,28 +312,30 @@ async function makeInFolder(dir) {
   await writeFile(dir, MAP, r.map);
   await writeFile(dir, "Playlist.lua", r.lua);
   now("Now close WoW completely and start it again, then pick My playlist in the music player.");
-  finish(r.n, r.skipped, "Your own files are in Playlist\\Your songs.");
+  finish(`Done: ${r.n} song${r.n === 1 ? "" : "s"} in your playlist`, `They're in AddOns\\${MYSONGS}\\Music\\Playlist. Your songs folder wasn't changed.`);
 }
 
 // ---------------- way 2: every other browser makes a zip
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(bytes) { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
-async function zip(files) {   // [{name, blob}] -> a plain (stored) zip; mp3s don't get smaller anyway
+async function zip(files) {   // [{name, blob}] (a name ending in / is a folder) -> a plain stored zip
   const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
   const d = new Date();
   const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
   const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
   for (const f of files) {
-    const data = new Uint8Array(await f.blob.arrayBuffer()), name = enc.encode(f.name), crc = crc32(data);
+    const data = f.blob ? new Uint8Array(await f.blob.arrayBuffer()) : new Uint8Array(0), name = enc.encode(f.name), crc = crc32(data);
     const head = new DataView(new ArrayBuffer(30));
     head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true);
-    head.setUint16(10, dosTime, true); head.setUint16(12, dosDate, true); head.setUint32(14, crc, true); head.setUint32(18, data.length, true); head.setUint32(22, data.length, true);
-    head.setUint16(26, name.length, true);
+    head.setUint16(10, dosTime, true); head.setUint16(12, dosDate, true); head.setUint32(14, crc, true);
+    head.setUint32(18, data.length, true); head.setUint32(22, data.length, true); head.setUint16(26, name.length, true);
     parts.push(head, name, data);
     const c = new DataView(new ArrayBuffer(46));
     c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
-    c.setUint16(12, dosTime, true); c.setUint16(14, dosDate, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
-    c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+    c.setUint16(12, dosTime, true); c.setUint16(14, dosDate, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+    if (f.name.endsWith("/")) c.setUint32(38, 0x10, true);
+    c.setUint32(42, offset, true);
     central.push(c, name);
     offset += 30 + name.length + data.length;
   }
@@ -303,63 +345,58 @@ async function zip(files) {   // [{name, blob}] -> a plain (stored) zip; mp3s do
   end.setUint32(12, size, true); end.setUint32(16, offset, true);
   return new Blob([...parts, ...central, end], { type: "application/zip" });
 }
-
-async function makeZip(list) {
-  // Only what's in the Playlist folder itself, or in its Your songs folder.
-  const files = [], existing = {}; let mapFile = null;
-  for (const f of list) {
-    const parts = (f.webkitRelativePath || f.name).split("/");
-    let at = parts.lastIndexOf("Playlist");
-    if (at < 0 || at === parts.length - 1) at = 0;
-    const rel = parts.length === 1 ? parts : parts.slice(at + 1);
-    if (rel.length === 1) {
-      if (isSong(f.name)) files.push(f);
-      else if (isNumbered(f.name) && ext(f.name) === "mp3") existing[f.name] = f;
-      else if (f.name === MAP) mapFile = f;
-    } else if (rel.length === 2 && rel[0] === KEEP && AUDIO.includes(ext(f.name))) files.push(f);
-  }
-  let old = {}; try { if (mapFile) old = JSON.parse(await mapFile.text()); } catch {}
-  const out = [];
-  const r = await build(files, old, existing, (name, blob) => out.push({ name, blob }));
-  if (r.none) return noSongs();
-  now("Making Playlist.zip…");
-  out.push({ name: "Playlist.lua", blob: new Blob([r.lua]) }, { name: MAP, blob: new Blob([r.map]) });
-  const z = await zip(out);
+async function skeleton() {
+  const t = await getTemplate(), out = [{ name: MYSONGS + "/" }, { name: MYSONGS + "/Music/" }];
+  for (const f of ["Playlist", ...t.folders.filter(f => f !== "Playlist")]) out.push({ name: `${MYSONGS}/Music/${f}/` });
+  out.push({ name: `${MYSONGS}/${MYSONGS}.toc`, blob: new Blob([t.toc]) }, { name: `${MYSONGS}/PUT-YOUR-SONGS-HERE.txt`, blob: new Blob([t.guide]) });
+  return out;
+}
+async function offerZip(files, title, extra) {
+  now("Making the zip…");
+  const z = await zip(files);
   $("save").href = URL.createObjectURL(z);
   $("saveRow").classList.remove("hidden");
-  now("Save Playlist.zip, unzip it into your Playlist folder (replacing the files there), then restart WoW.");
-  finish(r.n, r.skipped, `Playlist.zip is ready (${Math.round(z.size / 1048576)} MB).`);
+  now(`Save the zip and unzip it into your game's AddOns folder (World of Warcraft\\_forever_\\Interface\\AddOns), then restart WoW.`);
+  finish(title, `${extra} The zip is ready (${Math.max(1, Math.round(z.size / 1048576))} MB).`);
+}
+async function makeZip(files) {
+  startWork();
+  const out = await skeleton();
+  const r = await build(files, {}, {}, (name, blob) => out.push({ name: `${MYSONGS}/Music/Playlist/${name}`, blob }));
+  out.push({ name: `${MYSONGS}/Music/Playlist/Playlist.lua`, blob: new Blob([r.lua]) }, { name: `${MYSONGS}/Music/Playlist/${MAP}`, blob: new Blob([r.map]) });
+  await offerZip(out, `Done: ${r.n} song${r.n === 1 ? "" : "s"} in your playlist`, "Your songs folder wasn't changed.");
 }
 
-function noSongs() {
-  now("There are no songs in this folder yet. Put some in, then try again.");
-  progress(0); $("keepOpen").hidden = true; $("workTitle").textContent = "No songs found";
+// ---------------- buttons
+async function guarded(fn) {
+  try { await fn(); } catch (e) { log("Something went wrong: " + e.message, "bad"); now("Stopped. Your songs weren't changed; try again."); $("keepOpen").hidden = true; }
+  endWork();
 }
-
 $("go").onclick = async () => {
   if (!FOLDER) { $("pick").value = ""; $("pick").click(); return; }
-  let dir;
-  try { dir = await window.showDirectoryPicker({ id: "aioi-playlist", mode: "readwrite" }); }
-  catch { return; }   // closed the picker
-  if (dir.name !== "Playlist") {
-    const inner = await findPlaylist(dir);
-    if (inner) dir = inner;
-    else if (!await askUser(`You chose a folder called "${dir.name}", not "Playlist". The add-on only plays songs from Music\\Playlist.`)) return;
-  }
-  if ((await dir.requestPermission({ mode: "readwrite" })) !== "granted") { log("The page wasn't allowed to change the folder.", "bad"); return; }
-  startWork();
-  try { await makeInFolder(dir); }
-  catch (e) { log("Something went wrong: " + e.message, "bad"); now("Stopped. Your songs are safe in Playlist\\Your songs; try again."); }
-  $("go").disabled = false;
+  let src;
+  try { src = await window.showDirectoryPicker({ id: "aioi-songs", mode: "read" }); } catch { return; }
+  const files = await songsFromDir(src);
+  if (!files.length) { startWork("No songs found"); now(`There are no songs in "${src.name}". Choose the folder your songs are in.`); $("keepOpen").hidden = true; endWork(); return; }
+  await guarded(() => makeInFolder(files));
 };
 $("pick").onchange = async () => {
-  const list = [...$("pick").files];
-  if (!list.length) return;
-  startWork();
-  try { await makeZip(list); }
-  catch (e) { log("Something went wrong: " + e.message, "bad"); now("Stopped. Your songs weren't changed; try again."); }
-  $("go").disabled = false;
+  const files = songsFromList([...$("pick").files]);
+  if (!files.length) { startWork("No songs found"); now("There are no songs in that folder. Choose the folder your songs are in."); $("keepOpen").hidden = true; return; }
+  await guarded(() => makeZip(files));
 };
+$("empty").onclick = () => guarded(async () => {
+  if (FOLDER) {
+    startWork("Making your songs folder…"); now("Choose your AddOns folder.");
+    const mine = await getMySongs();
+    if (!mine) { now("Stopped: nothing was changed."); $("keepOpen").hidden = true; return; }
+    now("Put songs in its music folders, named 1.mp3, 2.mp3 and so on, then restart WoW. PUT-YOUR-SONGS-HERE.txt explains each folder.");
+    finish("Done: your songs folder is ready", `It's AddOns\\${MYSONGS}. Nothing already in it was changed.`);
+  } else {
+    startWork("Making your songs folder…");
+    await offerZip(await skeleton(), "Done: your songs folder is ready", "If you already have the folder, unzipping adds what's missing.");
+  }
+});
 </script>
 </body>
 </html>

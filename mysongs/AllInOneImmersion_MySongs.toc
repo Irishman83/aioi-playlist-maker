@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: |cff7fd4ffAll in One|r Immersion: My Songs
+## Notes: Your own songs for All in One Immersion. Updates never touch this folder.
+## Dependencies: AllInOneImmersion
+## Version: 1
+
+Music\Playlist\Playlist.lua
